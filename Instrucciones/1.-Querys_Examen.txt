@@ -1,0 +1,92 @@
+Creación de DB del Examen 
+
+ LA BADE DE DATOS ESTA CREADO EN SQL SERVER 2012.NO HAY PROBLEMA QUE LO PUEDAN UTILIZAR EN CUALQUIER VERSION DEL SQL SERVER.
+ ENVIO LOS QUERYS PARA QUE LO PUEDAN EJECUTAR.
+   
+1. Crear la Base de Datos
+CREATE DATABASE EmpresaDB;
+
+2. Usar la Base de Datos
+
+ USE EmpresaDB
+
+
+3. Crear la Tabla Empleado
+
+CREATE TABLE Empleado (
+    IdEmpleado INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre NVARCHAR(50) NOT NULL,
+    Apellidos NVARCHAR(80) NOT NULL,
+    Direccion NVARCHAR(120),
+    Edad INT,
+    Telefono NVARCHAR(15),
+    Sexo CHAR(1), -- M/F
+    FechaIngreso DATE NOT NULL,
+    Salario DECIMAL(10,2) NOT NULL,
+    Sucursal NVARCHAR(20) NOT NULL -- CDMX, MTY, GDL, Puebla
+);
+
+
+4. Insertar 20 registros iniciales. (Tienen la libertad en agregar otros empleados direferentes)
+
+ INSERT INTO Empleado (Nombre, Apellidos, Direccion, Edad, Telefono, Sexo, FechaIngreso, Salario, Sucursal)
+VALUES
+('Juan', 'Pérez López', 'Av. Reforma 123', 30, '5512345678', 'M', '2020-01-15', 15000, 'CDMX'),
+('María', 'García Torres', 'Calle Juárez 45', 28, '5519876543', 'F', '2021-02-10', 16000, 'MTY'),
+('Carlos', 'Ramírez Díaz', 'Col. Centro 55', 35, '5556789123', 'M', '2019-11-05', 18000, 'GDL'),
+('Ana', 'Hernández Cruz', 'Av. Insurgentes 77', 32, '5543219876', 'F', '2022-03-20', 17000, 'Puebla'),
+('Pedro', 'Martínez Gómez', 'Calle Norte 100', 29, '5587654321', 'M', '2020-07-01', 14000, 'CDMX'),
+('Laura', 'Jiménez Soto', 'Av. Universidad 456', 27, '5523456789', 'F', '2021-09-15', 15500, 'MTY'),
+('José', 'Flores Rojas', 'Col. Roma 22', 40, '5598765432', 'M', '2018-05-30', 20000, 'GDL'),
+('Lucía', 'Castro Ramírez', 'Calle Sur 300', 26, '5534567890', 'F', '2022-01-10', 14500, 'Puebla'),
+('Miguel', 'Gómez Salas', 'Av. Patriotismo 321', 33, '5576543210', 'M', '2019-12-12', 17500, 'CDMX'),
+('Sofía', 'Mendoza Lara', 'Col. Del Valle 88', 31, '5545678901', 'F', '2020-06-18', 16500, 'MTY'),
+('Raúl', 'Ortega Ruiz', 'Calle Oriente 12', 36, '5526789012', 'M', '2017-08-22', 19000, 'GDL'),
+('Elena', 'Vargas Núñez', 'Av. Revolución 900', 25, '5537890123', 'F', '2021-04-11', 15000, 'Puebla'),
+('Diego', 'Silva Cabrera', 'Col. Narvarte 76', 34, '5558901234', 'M', '2020-02-25', 18500, 'CDMX'),
+('Isabel', 'Moreno Aguilar', 'Av. Palmas 321', 29, '5569012345', 'F', '2019-09-14', 17500, 'MTY'),
+('Javier', 'Reyes Ponce', 'Calle Poniente 19', 37, '5570123456', 'M', '2018-11-28', 21000, 'GDL'),
+('Patricia', 'Cortés León', 'Av. Sur 200', 28, '5581234567', 'F', '2021-10-05', 15500, 'Puebla'),
+('Fernando', 'Luna Peña', 'Col. Roma Sur 77', 30, '5592345678', 'M', '2022-07-19', 16000, 'CDMX'),
+('Gabriela', 'Campos Ríos', 'Av. Toluca 55', 27, '5523456780', 'F', '2020-12-01', 17000, 'MTY'),
+('Hugo', 'Santos Lozano', 'Col. Centro Sur 89', 39, '5534567891', 'M', '2019-03-03', 19500, 'GDL'),
+('Verónica', 'Paredes Méndez', 'Av. Reforma Sur 10', 26, '5545678902', 'F', '2021-06-09', 15000, 'Puebla');
+
+5. Creación del Store procedure
+
+CREATE PROCEDURE sp_GetEmpleados
+    @PageNumber INT = 1,
+    @PageSize INT = 5,
+    @IdEmpleado INT = NULL,
+    @Nombre NVARCHAR(50) = NULL,
+    @FechaInicio DATE = NULL,
+    @FechaFin DATE = NULL,
+    @Sucursal NVARCHAR(20) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT IdEmpleado, Nombre, Apellidos, Direccion, Edad, Telefono, Sexo, FechaIngreso, Salario, Sucursal
+    FROM Empleado
+    WHERE (@IdEmpleado IS NULL OR IdEmpleado = @IdEmpleado)
+      AND (@Nombre IS NULL OR Nombre LIKE '%' + @Nombre + '%')
+      AND (@FechaInicio IS NULL OR FechaIngreso >= @FechaInicio)
+      AND (@FechaFin IS NULL OR FechaIngreso <= @FechaFin)
+      AND (@Sucursal IS NULL OR Sucursal = @Sucursal)
+    ORDER BY IdEmpleado
+    OFFSET (@PageNumber - 1) * @PageSize ROWS
+    FETCH NEXT @PageSize ROWS ONLY;
+END;
+GO
+
+
+
+Y ejecución de la DB 
+
+
+EXEC sp_GetEmpleados @PageNumber = 1, @PageSize = 5;
+
+EXEC sp_GetEmpleados @PageNumber = 1, @PageSize = 5, @Sucursal = 'CDMX';
+
+EXEC sp_GetEmpleados @Nombre = 'a', @FechaInicio = '2020-01-01', @FechaFin = '2022-12-31';
+

@@ -1,0 +1,34 @@
+EL desarrollo esta creado ASP.NET Core Web API Versión Core 8
+
+
+La configuarion de la conexión de la base de daytos esta  en appsetings.json. (El server del SQL esta como ALANIS, lo pueden asignar como esta en su servidor de SQL Server). Después esta el nombre de 
+la base de datos con el nombre EmpresaDB
+
+ "ConnectionStrings": {
+  "DefaultConnection": "Server=localhost;Database=EmpresaDB;Trusted_Connection=True;TrustServerCertificate=True;"
+}
+y si utilizan en su base de datos con usuario y contraseña lo pueden agregar de este modo. 
+
+"ConnectionStrings": {
+  "DefaultConnection": "Server=localhost;Database=EmpresaDB;User Id=sa;Password=TuPassword123;TrustServerCertificate=True;"
+}
+
+
+
+Ejecución de la API
+
+Pueden utilizar el Postman
+
+Página 1 (5 registros):
+
+GET https://localhost:5001/api/empleado?pageNumber=1&pageSize=5
+
+
+Página 2 en sucursal CDMX:
+
+GET https://localhost:5001/api/empleado?pageNumber=1&pageSize=5&sucursal=CDMX
+
+Filtro por nombre con fecha de ingreso 2020-2022:
+
+GET https://localhost:5001/api/empleado?nombre=a&fechaInicio=2020-01-01&fechaFin=2022-12-31
+

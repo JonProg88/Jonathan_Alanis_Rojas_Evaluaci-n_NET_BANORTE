@@ -1,0 +1,7 @@
+Ejecución de la pagina web
+
+
+1. Ejecutar la Web es con F5 n visual Studio 2022 y después se van a esta liga : http://localhost:5182/Empleado
+
+2. Es importante ejecutar primero la API (EmpleadoApi). Y después la WEB EmpleadoWeb
+
